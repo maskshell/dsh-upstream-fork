@@ -43,11 +43,13 @@ describe('parseCommand()', () => {
     ['/goal create the thing', { name: 'goal', rawInput: ' create the thing' }],
     ['/goal\ncreate the thing', { name: 'goal', rawInput: '\ncreate the thing' }],
     ['/goal_name-2\t x ', { name: 'goal_name-2', rawInput: '\t x ' }],
+    ['/solidforge:psv', { name: 'solidforge:psv', rawInput: '' }],
+    ['/solidforge:psv verify the doc', { name: 'solidforge:psv', rawInput: ' verify the doc' }],
   ] as const)('parses %j without normalizing trailing input', (line, expected) => {
     expect(parseCommand(line)).toEqual(expected)
   })
 
-  it.each(['goal', ' /goal', '/', '/Goal', '/goal/path', '/goal🔥'])('rejects non-command boundary %j', (line) => {
+  it.each(['goal', ' /goal', '/', '/Goal', '/goal/path', '/goal🔥', '/solidforge:', '/:psv', '/solidforge::psv'])('rejects non-command boundary %j', (line) => {
     expect(parseCommand(line)).toBeUndefined()
   })
 })
@@ -289,6 +291,8 @@ describe('CommandRuntime', () => {
 
   it.each([
     [{ ...command('Bad') }, /command name/],
+    [{ ...command('solidforge:') }, /command name/],
+    [{ ...command(':psv') }, /command name/],
     [{ ...command('empty-description'), description: ' ' }, /description/],
     [{ ...command('empty-hint'), input: { hint: '' } }, /input hint/],
     [{ ...command('bad-handler'), handler: undefined }, /handler/],
